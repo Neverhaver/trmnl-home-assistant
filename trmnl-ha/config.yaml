@@ -1,12 +1,12 @@
 name: "TRMNL HA (Custom)"
 description: "Send dashboard screens to your TRMNL"
-version: "0.7.1"
+version: "0.7.2"
 slug: "trmnl-ha-custom"
 url: "https://github.com/usetrmnl/trmnl-home-assistant"
 # NOTE: Uncomment after setting up Codenotary signing in CI
 # codenotary: dev@usetrmnl.com
 homeassistant_api: true
-init: false
+init: false # Image ships its own init (tini) to reap orphaned Chromium children
 apparmor: false # TODO: Enable after apparmor is tested. Disabling for now to resolve "audit backlog limit exceeded" warnings
 watchdog: "http://[HOST]:10000/health"
 arch:
@@ -24,11 +24,14 @@ ingress_stream: false
 panel_icon: "mdi:monitor"
 panel_title: "TRMNL HA (Custom)"
 
-# Keep ports for backward compatibility (optional direct access)
+# Direct access is off by default: the port has no authentication, so anyone
+# who can reach it could read and change schedules (webhook URLs, BYOS logins)
+# and render any HA page. The UI works through ingress; scheduled webhook
+# pushes are outgoing. Enable it in the Network section only for pull mode.
 ports:
-  10000/tcp: 10000
+  10000/tcp: null
 ports_description:
-  10000/tcp: "Web UI and API (direct access)"
+  10000/tcp: "Web UI and API without authentication (only for Fetch URL / pull mode)"
 
 # Configuration options
 options:

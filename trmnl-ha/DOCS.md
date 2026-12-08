@@ -165,7 +165,7 @@ bun run dev
 
 ## Web UI
 
-Access via **Ingress** (recommended) or directly at `http://homeassistant.local:10000/`
+Access via **Ingress** (the sidebar). In this fork, direct access on port 10000 is off by default because the port has no authentication; enable it under the app's **Configuration → Network** only if a device needs to pull images from it (Fetch URL / pull mode).
 
 **Features:**
 
