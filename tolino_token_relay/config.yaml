@@ -1,0 +1,21 @@
+name: tolino Token Relay
+version: "1.0.0"
+slug: tolino_token_relay
+url: "https://github.com/Neverhaver/trmnl-home-assistant/tree/main/tolino_token_relay"
+description: >-
+  Leitet die tolino/Thalia-Token-Anfragen des TRMNL-Servers über den
+  Heimanschluss weiter.
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+ports:
+  8787/tcp: 8787
+ports_description:
+  8787/tcp: Token-Relay (nur über Tailscale nutzen, nicht im Router freigeben)
+options:
+  secret: ""
+schema:
+  secret: password

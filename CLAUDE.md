@@ -6,6 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Home Assistant add-on for TRMNL e-ink displays. Captures HA dashboard screenshots with advanced dithering algorithms optimized for e-paper screens.
 
+This is a fork (`Neverhaver/trmnl-home-assistant`) of `usetrmnl/trmnl-home-assistant` and holds two add-ons:
+
+| Folder | Add-on |
+|--------|--------|
+| `trmnl-ha/` | TRMNL HA (Custom), everything below |
+| `tolino_token_relay/` | tolino Token Relay: stdlib-only Python (`relay.py`) that forwards POSTs to thalia.de's OAuth token URL for the `todoist_trmnl` server, over the home connection. No prebuilt image; HA builds it from `Dockerfile` + `build.yaml`. Bump `version` in its `config.yaml` on every change or HA offers no update. CI job `tolino-relay` smoke-tests it. |
+
+Keep relay changes inside `tolino_token_relay/` (and its CI job) so merges from upstream stay conflict-free.
+
 **Runtime:** Bun 1.3.5+ (not Node.js)
 **Language:** TypeScript with strict type checking
 **Image Processing:** ImageMagick 7 Q16-HDRI via `gm` package

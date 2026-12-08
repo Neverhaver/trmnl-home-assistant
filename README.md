@@ -10,6 +10,8 @@ Send Home Assistant dashboard screenshots to your TRMNL e-ink display with advan
 
 **Note:** This add-on can capture screenshots from **any website**, not just Home Assistant dashboards. See [Standalone Mode](https://github.com/usetrmnl/trmnl-home-assistant/blob/main/trmnl-ha/DOCS.md#standalone-mode) for detailed setup.
 
+**This fork** also contains a second, unrelated add-on: [tolino Token Relay](tolino_token_relay/DOCS.md) (`tolino_token_relay/`), which forwards the TRMNL server's tolino/Thalia token requests over the home connection.
+
 ## Features
 
 - **E-ink optimized dithering** - Floyd-Steinberg and Ordered algorithms for crisp e-paper rendering

@@ -11,6 +11,28 @@ env:
   CACHE_REPO: ${{ github.repository_owner }}/trmnl-ha-cache
 
 jobs:
+  tolino-relay:
+    name: tolino Token Relay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Smoke test relay.py
+        working-directory: tolino_token_relay
+        run: |
+          echo '{"secret":"ci-secret-0123456789abcdefgh"}' > /tmp/opts.json
+          RELAY_OPTIONS=/tmp/opts.json python3 -u relay.py &
+          for i in $(seq 20); do curl -sf localhost:8787/health && break; sleep 0.5; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8787/thalia/token -d x=1)" = 407
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Relay-Secret: ci-secret-0123456789abcdefgh' localhost:8787/other)" = 404
+
+      - name: Build add-on image (amd64)
+        run: |
+          docker build tolino_token_relay \
+            --build-arg BUILD_FROM=$(sed -n 's/^ *amd64: *//p' tolino_token_relay/build.yaml) \
+            -t tolino-token-relay:test
+          docker run --rm --entrypoint python3 tolino-token-relay:test -c "import ast; ast.parse(open('/relay.py').read())"
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
