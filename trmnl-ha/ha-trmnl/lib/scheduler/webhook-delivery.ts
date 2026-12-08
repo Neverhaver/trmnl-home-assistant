@@ -15,6 +15,20 @@ import { getValidAccessToken, getBaseUrl, type TokenResponse } from './byos-auth
 
 const log = webhookLogger()
 
+/** Webhook URLs can carry write credentials in their path or query string. */
+export function redactWebhookUrl(text: string, webhookUrl: string): string {
+  return webhookUrl ? text.replaceAll(webhookUrl, '[redacted webhook URL]') : text
+}
+
+/** The webhook host for logs; the host is not a credential, the path may be. */
+function webhookHost(webhookUrl: string): string {
+  try {
+    return new URL(webhookUrl).host
+  } catch {
+    return '[invalid webhook URL]'
+  }
+}
+
 /** Screen object from BYOS API */
 interface ByosScreen {
   id: number
@@ -134,11 +148,28 @@ export interface WebhookDeliveryResult {
 /**
  * Uploads screenshot to webhook via HTTP POST.
  *
+ * Error messages end up in logs and in the schedule's stored result, so the
+ * webhook URL is redacted from them (a fetch error or a server's response
+ * body may echo it).
+ *
  * @param options - Upload options
  * @returns Result with success status and HTTP info
  * @throws Error on HTTP errors (4xx, 5xx) or network failures
  */
 export async function uploadToWebhook(
+  options: WebhookDeliveryOptions,
+): Promise<WebhookDeliveryResult> {
+  try {
+    return await deliver(options)
+  } catch (err) {
+    if (err instanceof Error) {
+      err.message = redactWebhookUrl(err.message, options.webhookUrl)
+    }
+    throw err
+  }
+}
+
+async function deliver(
   options: WebhookDeliveryOptions,
 ): Promise<WebhookDeliveryResult> {
   const {
@@ -162,7 +193,7 @@ export async function uploadToWebhook(
     byosConfig,
   )
 
-  log.info`Sending webhook: ${webhookUrl} (${contentType}, ${imageBuffer.length} bytes, format: ${webhookFormat?.format ?? 'raw'})`
+  log.info`Sending webhook to ${webhookHost(webhookUrl)} (${contentType}, ${imageBuffer.length} bytes, format: ${webhookFormat?.format ?? 'raw'})`
 
   // Convert body to appropriate type for fetch API
   // String for JSON payloads, Uint8Array for binary (Buffer isn't directly supported)
@@ -192,7 +223,7 @@ export async function uploadToWebhook(
     body: fetchBody,
   })
 
-  const responseText = await response.text()
+  const responseText = redactWebhookUrl(await response.text(), webhookUrl)
 
   if (!response.ok) {
     log.error`Webhook failed: ${response.status} ${response.statusText}`
