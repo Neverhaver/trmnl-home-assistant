@@ -1,5 +1,5 @@
 name: tolino Token Relay
-version: "1.0.0"
+version: "1.1.0"
 slug: tolino_token_relay
 url: "https://github.com/Neverhaver/trmnl-home-assistant/tree/main/tolino_token_relay"
 description: >-
@@ -17,5 +17,11 @@ ports_description:
   8787/tcp: Token-Relay (nur über Tailscale nutzen, nicht im Router freigeben)
 options:
   secret: ""
+  # Tailscale connections arrive from HA's Docker gateway; home-network
+  # devices keep their own address and are refused. Empty list = admit all.
+  allowed_clients:
+    - 172.30.32.1
 schema:
   secret: password
+  allowed_clients:
+    - str

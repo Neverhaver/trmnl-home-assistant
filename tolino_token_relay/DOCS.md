@@ -6,7 +6,7 @@ TRMNL-Anzeige läuft, entgegen und schickt sie über den Heimanschluss an
 holt der Server weiterhin selbst.
 
 Es leitet **nur** diese eine Adresse weiter, nur mit dem richtigen Secret,
-und protokolliert keine Tokens.
+nur für Anfragen über Tailscale, und protokolliert keine Tokens.
 
 ## Voraussetzungen
 
@@ -25,7 +25,7 @@ und protokolliert keine Tokens.
    `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
    Derselbe Wert kommt auf dem Server in `TOLINO_TOKEN_RELAY_SECRET`.
 4. Starten, „Beim Booten starten“ an lassen. Im Log steht
-   `tolino token relay listening on :8787`.
+   `tolino token relay listening on :8787, admitting 172.30.32.1/32`.
 5. Auf dem Server `TOLINO_TOKEN_RELAY_URL=http://<Tailscale-IP von HA>:8787`
    setzen.
 
@@ -36,6 +36,18 @@ installiert hatte: das lokale Add-on stoppen und deinstallieren (beide wollen
 Port 8787), dann wie oben aus dem Repository installieren und dasselbe
 `secret` eintragen. Auf dem Server ändert sich nichts. Danach den Ordner
 `/addons/tolino_token_relay` löschen.
+
+## Nur über Tailscale (`allowed_clients`)
+
+Das Relay nimmt nur Anfragen von den Adressen in `allowed_clients` an.
+Das Tailscale-Add-on reicht Verbindungen aus dem Tailnet über den Host an den
+Port weiter, sie kommen deshalb vom Docker-Gateway von Home Assistant,
+`172.30.32.1` (so steht es auch im Log). Geräte im Heimnetz behalten ihre
+eigene Adresse (z. B. `192.168.178.22`) und bekommen 407. Deshalb ist
+`172.30.32.1` der Standard.
+
+Einträge sind IP-Adressen oder Netze (`192.168.178.0/24`). Eine leere Liste
+lässt alle Adressen zu, dann schützt nur noch das Secret.
 
 ## Updates
 
@@ -51,6 +63,6 @@ Vom Server aus: `curl http://<Tailscale-IP von HA>:8787/health` → `{"ok": true
 | Status | Bedeutung |
 |---|---|
 | wie von Thalia | Anfrage wurde weitergeleitet, Antwort unverändert |
-| 407 | falsches oder fehlendes Secret |
+| 407 | falsches oder fehlendes Secret, oder Absender nicht in `allowed_clients` |
 | 502 | thalia.de vom Heimanschluss aus nicht erreichbar |
 | 404 / 413 | falscher Pfad / zu große Anfrage |

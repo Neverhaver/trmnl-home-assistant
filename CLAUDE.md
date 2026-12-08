@@ -11,7 +11,7 @@ This is a fork (`Neverhaver/trmnl-home-assistant`) of `usetrmnl/trmnl-home-assis
 | Folder | Add-on |
 |--------|--------|
 | `trmnl-ha/` | TRMNL HA (Custom), everything below |
-| `tolino_token_relay/` | tolino Token Relay: stdlib-only Python (`relay.py`) that forwards POSTs to thalia.de's OAuth token URL for the `todoist_trmnl` server, over the home connection. No prebuilt image; HA builds it from `Dockerfile` + `build.yaml`. Bump `version` in its `config.yaml` on every change or HA offers no update. CI job `tolino-relay` smoke-tests it. |
+| `tolino_token_relay/` | tolino Token Relay: stdlib-only Python (`relay.py`) that forwards POSTs to thalia.de's OAuth token URL for the `todoist_trmnl` server, over the home connection. No prebuilt image; HA builds it from `Dockerfile` + `build.yaml`. Option `allowed_clients` defaults to `172.30.32.1`: tailnet connections reach the published port via the host and arrive from HA's Docker gateway, while home-network clients keep their own address (verified on the device). Bump `version` in its `config.yaml` on every change or HA offers no update. CI job `tolino-relay` smoke-tests it. |
 
 Keep relay changes inside `tolino_token_relay/` (and its CI job) so merges from upstream stay conflict-free.
 

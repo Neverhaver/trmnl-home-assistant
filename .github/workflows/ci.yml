@@ -20,7 +20,10 @@ jobs:
       - name: Smoke test relay.py
         working-directory: tolino_token_relay
         run: |
-          echo '{"secret":"ci-secret-0123456789abcdefgh"}' > /tmp/opts.json
+          # Default allowed_clients: HA's gateway admitted, home network refused
+          echo '{"secret":"ci-secret-0123456789abcdefgh"}' > /tmp/default.json
+          RELAY_OPTIONS=/tmp/default.json python3 -c "import relay; assert relay.client_allowed('172.30.32.1'); assert not relay.client_allowed('192.168.178.22'); assert not relay.client_allowed('127.0.0.1')"
+          echo '{"secret":"ci-secret-0123456789abcdefgh","allowed_clients":["127.0.0.1"]}' > /tmp/opts.json
           RELAY_OPTIONS=/tmp/opts.json python3 -u relay.py &
           for i in $(seq 20); do curl -sf localhost:8787/health && break; sleep 0.5; done
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8787/thalia/token -d x=1)" = 407
